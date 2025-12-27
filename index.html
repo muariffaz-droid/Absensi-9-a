@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Absensi 9A PRO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #f8fafc; color: #334155; -webkit-tap-highlight-color: transparent; padding-bottom: 80px; }
+    .page-section { display: none; animation: fadeIn 0.3s ease-out; }
+    .page-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .nav-item.active { color: #2563eb; font-weight: 600; }
+    .pulse-dot { width: 8px; height: 8px; background-color: #22c55e; border-radius: 50%; display: inline-block; animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); } 70% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); } }
+    .loader { border: 2px solid #f3f3f3; border-top: 2px solid #3498db; border-radius: 50%; width: 14px; height: 14px; animation: spin 1s linear infinite; display: inline-block; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
+ </head>
+ <body>
+
+  <div id="view-home" class="page-section active max-w-md mx-auto p-4">
+    <div class="flex justify-between items-center mb-4 px-1">
+        <div>
+            <h1 class="text-xl font-bold text-slate-800">Absensi Kelas 9A</h1>
+            <p class="text-xs text-slate-500">SMPN 2 Padarincang</p>
+        </div>
+        <div class="flex items-center gap-2 bg-white px-3 py-1 rounded-full shadow-sm border">
+            <div id="live-indicator" class="pulse-dot"></div>
+            <span id="sync-status" class="text-[10px] font-medium text-slate-600">LIVE</span>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-4 gap-2 mb-5">
+        <div class="bg-white p-3 rounded-xl shadow-sm border-b-4 border-green-500 text-center">
+            <div class="text-[10px] text-slate-400">Hadir</div>
+            <div class="text-xl font-bold text-slate-700" id="stat-hadir">0</div>
+        </div>
+        <div class="bg-white p-3 rounded-xl shadow-sm border-b-4 border-blue-500 text-center">
+            <div class="text-[10px] text-slate-400">Izin</div>
+            <div class="text-xl font-bold text-slate-700" id="stat-izin">0</div>
+        </div>
+        <div class="bg-white p-3 rounded-xl shadow-sm border-b-4 border-yellow-500 text-center">
+            <div class="text-[10px] text-slate-400">Sakit</div>
+            <div class="text-xl font-bold text-slate-700" id="stat-sakit">0</div>
+        </div>
+        <div class="bg-white p-3 rounded-xl shadow-sm border-b-4 border-red-500 text-center">
+            <div class="text-[10px] text-slate-400">Alfa</div>
+            <div class="text-xl font-bold text-slate-700" id="stat-alfa">0</div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-lg p-5 border border-slate-100 relative overflow-hidden mb-6">
+        <div class="absolute top-0 left-0 w-1 h-full bg-blue-600"></div>
+        <h2 class="font-bold text-slate-800 mb-4 text-sm uppercase tracking-wide">Input Data Baru</h2>
+        
+        <form id="form-absensi" class="space-y-4">
+            <div class="grid grid-cols-3 gap-3">
+                <div class="col-span-2">
+                    <label class="text-[10px] font-bold text-slate-400 uppercase">Nama Siswa</label>
+                    <select id="input-nama" required class="w-full mt-1 px-3 py-2.5 border border-slate-200 rounded-lg text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">-- Pilih --</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase">Tgl</label>
+                    <input type="date" id="input-tanggal" required class="w-full mt-1 px-2 py-2.5 border border-slate-200 rounded-lg text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="text-[10px] font-bold text-slate-400 uppercase mb-2 block">Status</label>
+                <div class="grid grid-cols-4 gap-2">
+                    <label class="cursor-pointer relative">
+                        <input type="radio" name="status" value="Hadir" class="peer sr-only" required>
+                        <div class="text-center py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500 peer-checked:bg-green-500 peer-checked:text-white peer-checked:border-green-600 transition-all">Hadir</div>
+                    </label>
+                    <label class="cursor-pointer relative">
+                        <input type="radio" name="status" value="Izin" class="peer sr-only">
+                        <div class="text-center py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500 peer-checked:bg-blue-500 peer-checked:text-white peer-checked:border-blue-600 transition-all">Izin</div>
+                    </label>
+                    <label class="cursor-pointer relative">
+                        <input type="radio" name="status" value="Sakit" class="peer sr-only">
+                        <div class="text-center py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500 peer-checked:bg-yellow-500 peer-checked:text-white peer-checked:border-yellow-600 transition-all">Sakit</div>
+                    </label>
+                    <label class="cursor-pointer relative">
+                        <input type="radio" name="status" value="Alfa" class="peer sr-only">
+                        <div class="text-center py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500 peer-checked:bg-red-500 peer-checked:text-white peer-checked:border-red-600 transition-all">Alfa</div>
+                    </label>
+                </div>
+            </div>
+
+            <input type="text" id="input-catatan" placeholder="Catatan (Opsional)..." class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50">
+
+            <button type="submit" id="btn-submit" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl shadow-lg hover:bg-blue-700 active:scale-95 transition-all text-sm">
+                KIRIM DATA
+            </button>
+        </form>
+    </div>
+  </div>
+
+  <div id="view-riwayat" class="page-section max-w-md mx-auto p-4">
+    <div class="bg-white p-4 rounded-xl shadow-sm mb-4 sticky top-0 z-10 border border-slate-100">
+        <h2 class="font-bold text-slate-800 text-sm mb-3">Filter & Hapus Data</h2>
+        <div class="flex gap-2 mb-2">
+            <input type="date" id="filter-tanggal" class="w-1/2 px-3 py-2 border rounded-lg text-xs bg-slate-50">
+            <select id="filter-status" class="w-1/2 px-3 py-2 border rounded-lg text-xs bg-slate-50">
+                <option value="Semua">Semua Status</option>
+                <option value="Hadir">Hadir</option>
+                <option value="Izin">Izin</option>
+                <option value="Sakit">Sakit</option>
+                <option value="Alfa">Alfa</option>
+            </select>
+        </div>
+        <select id="filter-nama" class="w-full px-3 py-2 border rounded-lg text-xs bg-slate-50">
+            <option value="Semua">Semua Siswa</option>
+        </select>
+        <div class="flex justify-between items-center mt-2">
+            <p class="text-[10px] text-slate-400">*Data dari server</p>
+            <button onclick="syncData()" class="text-xs text-blue-600 font-bold flex items-center gap-1">🔄 Refresh Data</button>
+        </div>
+    </div>
+
+    <div id="full-list" class="space-y-3 pb-20">
+        <div class="text-center py-10"><span class="loader"></span> Memuat data...</div>
+    </div>
+  </div>
+
+  <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around items-center h-16 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-50 max-w-md mx-auto">
+    <button onclick="switchTab('home')" class="nav-item active flex flex-col items-center justify-center w-full h-full text-slate-400" id="nav-home">
+        <span class="text-xl mb-0.5">📝</span>
+        <span class="text-[10px]">Input</span>
+    </button>
+    <button onclick="switchTab('riwayat')" class="nav-item flex flex-col items-center justify-center w-full h-full text-slate-400" id="nav-riwayat">
+        <span class="text-xl mb-0.5">🗂️</span>
+        <span class="text-[10px]">Riwayat & Hapus</span>
+    </button>
+  </div>
+
+  <div id="toast" class="fixed top-6 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white px-4 py-2 rounded-full shadow-xl text-xs font-medium transition-all duration-300 opacity-0 pointer-events-none z-[60]">
+    Notifikasi
+  </div>
+
+  <script>
+    // URL Web App (Gunakan URL Bapak yang sudah ada, tidak perlu diganti jika belum buat baru)
+    const SPREADSHEET_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx4DU31EXZsfXe-nT2ZoZA6tCyEVik5fc1kMmqYIpsEpsaOHoEBX-JePLVpGKjTl3AVYA/exec";
+    
+    const daftarSiswa = [
+        "AZQIYA HURUL AINI", "BAYU PEBRIAN", "FAUJAN", "ILMA MAWADDATI", "JIHAN ALLIYAH", 
+        "LIA", "M FIKRI RAMADANI", "MUHAMAD FAUZAN", "MUHAMAD FIKRI AL INSANI", "MUHAMAD HIDAYAT", 
+        "MUHAMAD IKHSAN MAULANA", "MUHAMAD IQ RAMA", "MUHAMAD KHOIRUL AZAM", "MUHAMAD RIZKI SETIAWAN", 
+        "MUHAMAD TAUFIK", "MUHAMAD WILDAN", "RAHMATULLOH", "RAMDANI", "RANDIYANSYAH", 
+        "RATU ANGGIA PRATIWI", "SAFARUDIN", "SAHRUDIN", "SAMSA", "SARDI", "SEHAN ALPIN PRATAMA", 
+        "SEPTIANA SARI", "SUKARDI", "SUNTIA", "UKHRO DODI", "UNIAH", "YUDA SEPTIANA ANDIKA", 
+        "YUSUF SOLIHIN", "ZASCKIA MAYDINA AYU", "ZASKIA RAHMA"
+    ];
+
+    let cloudData = [];
+    let autoSyncInterval;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('input-tanggal').value = today;
+        document.getElementById('filter-tanggal').value = today;
+
+        const selectNama = document.getElementById('input-nama');
+        const filterNama = document.getElementById('filter-nama');
+        daftarSiswa.forEach(n => {
+            selectNama.add(new Option(n, n));
+            filterNama.add(new Option(n, n));
+        });
+
+        // Load Cache
+        const cached = localStorage.getItem('absensi_cache_9a');
+        if (cached) {
+            cloudData = JSON.parse(cached);
+            updateUI();
+        }
+
+        // Start Sync
+        syncData(); 
+        startAutoSync();
+        
+        // Listeners
+        document.getElementById('filter-tanggal').addEventListener('change', () => { syncData(); renderFilteredData(); });
+        document.getElementById('filter-status').addEventListener('change', renderFilteredData);
+        document.getElementById('filter-nama').addEventListener('change', renderFilteredData);
+    });
+
+    function startAutoSync() {
+        autoSyncInterval = setInterval(() => { syncData(true); }, 5000);
+    }
+
+    async function syncData(silent = false) {
+        const indicator = document.getElementById('live-indicator');
+        const statusText = document.getElementById('sync-status');
+        
+        // Saat delete/filter tanggal berubah, kita perlu ambil data sesuai tanggal filter juga
+        // Defaultnya kita ambil data bulan dari tanggal filter
+        const filterDate = document.getElementById('filter-tanggal').value;
+
+        if(!silent) {
+            statusText.textContent = "Syncing...";
+            indicator.style.backgroundColor = "#eab308";
+        }
+
+        try {
+            const response = await fetch(`${SPREADSHEET_SCRIPT_URL}?action=read&tanggal=${filterDate}`);
+            const data = await response.json();
+
+            if (Array.isArray(data)) {
+                cloudData = data;
+                localStorage.setItem('absensi_cache_9a', JSON.stringify(data));
+                updateUI();
+                indicator.style.backgroundColor = "#22c55e";
+                statusText.textContent = "LIVE";
+            }
+        } catch (error) {
+            indicator.style.backgroundColor = "#ef4444";
+            statusText.textContent = "OFFLINE";
+        }
+    }
+
+    function updateUI() {
+        // Statistik Hari Ini (Berdasarkan input tanggal di form, bukan filter riwayat)
+        const formDate = document.getElementById('input-tanggal').value;
+        const todayData = cloudData.filter(d => d.tanggal === formDate);
+        
+        const stats = { Hadir: 0, Izin: 0, Sakit: 0, Alfa: 0 };
+        todayData.forEach(d => { if(stats[d.status] !== undefined) stats[d.status]++; });
+
+        document.getElementById('stat-hadir').textContent = stats.Hadir;
+        document.getElementById('stat-izin').textContent = stats.Izin;
+        document.getElementById('stat-sakit').textContent = stats.Sakit;
+        document.getElementById('stat-alfa').textContent = stats.Alfa;
+
+        if(document.getElementById('view-riwayat').style.display === 'block') {
+            renderFilteredData();
+        }
+    }
+
+    document.getElementById('form-absensi').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btn-submit');
+        const originalText = btn.innerHTML;
+        
+        btn.innerHTML = 'MENGIRIM...';
+        btn.disabled = true;
+
+        const formData = {
+            id: Date.now().toString(),
+            nama_siswa: document.getElementById('input-nama').value,
+            tanggal: document.getElementById('input-tanggal').value,
+            status: document.querySelector('input[name="status"]:checked').value,
+            catatan: document.getElementById('input-catatan').value || '-'
+        };
+
+        try {
+            await fetch(SPREADSHEET_SCRIPT_URL + "?action=insert", {
+                method: 'POST',
+                body: JSON.stringify(formData)
+            });
+            showToast("✅ Data Terkirim!");
+            await syncData(); // Refresh immediate
+            document.getElementById('input-nama').value = "";
+            document.querySelectorAll('input[name="status"]').forEach(el => el.checked = false);
+            document.getElementById('input-catatan').value = "";
+        } catch (error) {
+            showToast("❌ Gagal Kirim");
+        }
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    });
+
+    // --- LOGIKA HAPUS DATA ---
+    async function deleteDataCloud(id, nama, tanggal) {
+        if(!confirm(`Yakin ingin menghapus data siswa:\n${nama}?`)) return;
+
+        showToast("🗑️ Menghapus data...");
+        
+        try {
+            // Kita kirim request delete beserta parameter tanggal agar backend tau sheet mana
+            await fetch(`${SPREADSHEET_SCRIPT_URL}?action=delete&id=${id}&tanggal=${tanggal}`);
+            showToast("✅ Data berhasil dihapus");
+            // Refresh data dari cloud
+            await syncData();
+        } catch (e) {
+            showToast("❌ Gagal menghapus");
+            console.error(e);
+        }
+    }
+
+    function renderFilteredData() {
+        const container = document.getElementById('full-list');
+        const fTanggal = document.getElementById('filter-tanggal').value;
+        const fStatus = document.getElementById('filter-status').value;
+        const fNama = document.getElementById('filter-nama').value;
+
+        const filtered = cloudData.filter(d => {
+            const matchTgl = fTanggal ? d.tanggal === fTanggal : true;
+            const matchSts = fStatus !== "Semua" ? d.status === fStatus : true;
+            const matchNma = fNama !== "Semua" ? d.nama_siswa === fNama : true;
+            return matchTgl && matchSts && matchNma;
+        });
+
+        container.innerHTML = '';
+        if (filtered.length === 0) {
+            container.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">Tidak ada data ditemukan di Server</div>';
+            return;
+        }
+
+        filtered.forEach(item => {
+            let colorClass = "border-green-500";
+            let bgClass = "bg-green-50 text-green-700";
+            if(item.status === 'Izin') { colorClass = "border-blue-500"; bgClass = "bg-blue-50 text-blue-700"; }
+            if(item.status === 'Sakit') { colorClass = "border-yellow-500"; bgClass = "bg-yellow-50 text-yellow-700"; }
+            if(item.status === 'Alfa') { colorClass = "border-red-500"; bgClass = "bg-red-50 text-red-700"; }
+
+            const row = document.createElement('div');
+            row.className = `bg-white p-3 rounded-lg shadow-sm border-l-4 ${colorClass} flex justify-between items-center`;
+            row.innerHTML = `
+                <div class="flex-1">
+                    <div class="font-bold text-slate-700 text-sm">${item.nama_siswa}</div>
+                    <div class="text-[10px] text-slate-400 mt-1">
+                        <span class="px-1.5 py-0.5 rounded ${bgClass} font-bold mr-2">${item.status}</span>
+                        ${item.catatan !== '-' ? item.catatan : ''}
+                    </div>
+                </div>
+                <button onclick="deleteDataCloud('${item.id}', '${item.nama_siswa}', '${item.tanggal}')" class="p-2 ml-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors" title="Hapus Data">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                </button>
+            `;
+            container.appendChild(row);
+        });
+    }
+
+    function switchTab(tab) {
+        document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active', 'text-blue-600'));
+        document.getElementById('view-' + tab).classList.add('active');
+        document.getElementById('nav-' + tab).classList.add('active', 'text-blue-600');
+        if (tab === 'riwayat') { renderFilteredData(); }
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.style.opacity = '1';
+        setTimeout(() => toast.style.opacity = '0', 3000);
+    }
+  </script>
+ </body>
+</html>
